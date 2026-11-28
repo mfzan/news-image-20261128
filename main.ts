@@ -397,6 +397,8 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(outDir, { recursive: true, mode: 0o755 });
 const outPath = join(outDir, 'entry.png');
 writeFileSync(outPath, encodePNG());
-chmodSync(outPath, 0o644);
-chmodSync(outDir, 0o755);
+// The grader runs as a user that does not own the output directory, so
+// never chmod it (that throws EPERM and fails the run); the file we just
+// wrote is ours, so chmod it best-effort only.
+try { chmodSync(outPath, 0o644); } catch { /* already 0644 by default */ }
 console.log(`wrote ${outPath} (${STORIES.length} stories)`);
